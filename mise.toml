@@ -2,6 +2,10 @@
 "github:roc-lang/roc" = "0.1.0"
 rust = "stable"
 
+[tasks.check]
+description = "Check all portico crates"
+run = "cargo check --workspace --all-targets"
+
 [tasks.lint]
 description = "Run strict Clippy across all portico crates"
 run = "cargo clippy --workspace --all-targets -- -D warnings"
@@ -16,8 +20,31 @@ python3 -m unittest discover -s sdk/python
 node --test sdk/ts/portico-slice-auth.test.ts
 """
 
+[tasks.stubs]
+description = "Generate native Roc 0.1.0 stdlib stubs under runtime/roc/target/roc-forge/std/"
+run = "roc-forge stubs runtime/roc --rust"
+
+[tasks.roc-check]
+description = "Run roc-forge check and test on all Portico runtime Roc modules"
+run = """
+set -eu
+for mod in \
+  runtime/roc/FormTypes.roc \
+  runtime/roc/PorticoWorkflow.roc \
+  runtime/roc/SearchBar.roc \
+  runtime/roc/WorkflowForm.roc \
+  runtime/roc/AuditViews.roc \
+  runtime/roc/GovernanceViews.roc \
+  runtime/roc/OpsViews.roc \
+  runtime/roc/PersonaViews.roc \
+  runtime/roc/ShellViews.roc \
+  runtime/roc/WorkflowViews.roc; do
+  roc-forge check "$mod" --emit=rs --config runtime/roc/roc-forge.toml
+done
+"""
+
 [tasks.build-ssr]
-description = "Re-transpile pure-Roc Portico shell SSR views to Rust via roc-forge"
+description = "Re-transpile pure-Roc Portico FormTypes and shell SSR views to Rust via roc-forge"
 run = """
 set -eu
 roc-forge build runtime/roc/FormTypes.roc --emit=rs --out crates/portico-core/src/generated --config runtime/roc/roc-forge.toml
@@ -26,6 +53,31 @@ for v in AuditViews GovernanceViews OpsViews PersonaViews ShellViews WorkflowVie
 done
 """
 
+[tasks.roc-check-drift]
+description = "Re-transpile Portico Roc SSR/form modules and fail if generated Rust drifted"
+depends = ["build-ssr"]
+run = """
+set -eu
+git diff --exit-code -- crates/portico-core/src/generated crates/portico-web/src/generated
+echo '==> roc-check-drift PASSED (zero transpilation drift)'
+"""
+
+[tasks.build]
+description = "Build the portico CLI release binary"
+run = "cargo build --release -p portico-cli"
+
 [tasks.install]
-description = "Install the portico CLI into ~/.cargo/bin"
+description = "Install the portico CLI into ~/.cargo/bin for reuse across projects"
 run = "cargo install --path crates/portico-cli --force"
+
+[tasks.verify-all]
+description = "Full CI gate: Clippy, Rust/JS/Python/TS tests, and zero-DXP purity check"
+depends = ["lint", "test"]
+run = """
+set -eu
+if grep -rni dxp crates/ runtime/ sdk/ --exclude-dir=vendor >/dev/null 2>&1; then
+  echo 'ERROR: found domain-specific dxp reference in portico' >&2
+  exit 1
+fi
+echo '==> portico verify-all PASSED (zero DXP, all tests green)'
+"""
