@@ -1,0 +1,24 @@
+[package]
+name = "portico-agent"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+description = "Governed Rust AI Agent Runtime for Portico: Anthropic Messages API streaming & tool use, 24x7 headless autonomous mandates, durable HITL pause/resume, and W3C-correlated trace observability"
+
+[dependencies]
+async-trait = "0.1"
+futures-util = "0.3"
+portico-core = { path = "../portico-core" }
+portico-kernel = { path = "../portico-kernel" }
+reqwest = { version = "0.13", default-features = false, features = ["json", "stream", "rustls"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tokio = { version = "1", features = ["full"] }
+
+[[bin]]
+name = "portico-agent-worker"
+path = "src/bin/portico_agent_worker.rs"
+
+[lints]
+workspace = true

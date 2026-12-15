@@ -1,0 +1,23 @@
+[package]
+name = "portico-web"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+description = "Reusable Rust Axum web & portal framework crate for Topology 2.5 vertical-slice micro-frontend applications"
+
+[dependencies]
+async-trait = "0.1"
+axum = { version = "0.8", features = ["ws"] }
+futures-util = "0.3"
+portico-agent = { path = "../portico-agent" }
+portico-core = { path = "../portico-core" }
+portico-kernel = { path = "../portico-kernel" }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tokio = { version = "1", features = ["full"] }
+tokio-stream = { version = "0.1", features = ["sync"] }
+tower-http = { version = "0.6", features = ["fs", "compression-br", "compression-gzip"] }
+
+[lints]
+workspace = true

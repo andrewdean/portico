@@ -1,0 +1,17 @@
+[package]
+name = "portico-cli"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+description = "Rails-style vertical-slice scaffolding, K8s/Helm/Strimzi manifest sync, and architectural fitness verification CLI for Portico web applications"
+
+[[bin]]
+name = "portico"
+path = "src/main.rs"
+
+[dependencies]
+portico-core = { path = "../portico-core" }
+
+[lints]
+workspace = true

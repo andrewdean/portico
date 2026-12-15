@@ -1,0 +1,10 @@
+[package]
+name = "portico-core"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+description = "Zero-dependency core primitives for the Portico vertical-slice web & portal framework (Cedar OBO auth, typestate capabilities, DAG workflows, typed forms, feature flags, control-plane bus, manifests)"
+
+[lints]
+workspace = true

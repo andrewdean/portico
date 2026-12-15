@@ -1,0 +1,13 @@
+[package]
+name = "portico-kernel"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+description = "Zero-dependency runtime kernel for Portico vertical slices (ScopedPg + Outbox, ScopedValkey, ScopedKafka, TransportProxy, McpGateway, HybridSearchEngine, WorkflowStore, OIDC/JWT/HMAC trust)"
+
+[dependencies]
+portico-core = { path = "../portico-core" }
+
+[lints]
+workspace = true

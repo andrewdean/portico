@@ -1,0 +1,31 @@
+[tools]
+"github:roc-lang/roc" = "0.1.0"
+rust = "stable"
+
+[tasks.lint]
+description = "Run strict Clippy across all portico crates"
+run = "cargo clippy --workspace --all-targets -- -D warnings"
+
+[tasks.test]
+description = "Run all Rust, JS runtime/shell, Python SDK, and TypeScript SDK tests"
+run = """
+set -eu
+cargo test --workspace
+node --test runtime/*.test.* runtime/shell/*.test.*
+python3 -m unittest discover -s sdk/python
+node --test sdk/ts/portico-slice-auth.test.ts
+"""
+
+[tasks.build-ssr]
+description = "Re-transpile pure-Roc Portico shell SSR views to Rust via roc-forge"
+run = """
+set -eu
+roc-forge build runtime/roc/FormTypes.roc --emit=rs --out crates/portico-core/src/generated --config runtime/roc/roc-forge.toml
+for v in AuditViews GovernanceViews OpsViews PersonaViews ShellViews WorkflowViews; do
+  roc-forge build "runtime/roc/${v}.roc" --emit=rs --out crates/portico-web/src/generated --config runtime/roc/roc-forge.toml
+done
+"""
+
+[tasks.install]
+description = "Install the portico CLI into ~/.cargo/bin"
+run = "cargo install --path crates/portico-cli --force"

@@ -1,0 +1,7 @@
+[emit]
+format = "rs"
+out_dir = "../../crates/portico-web/src/generated"
+
+[emit.html]
+hypermedia_prefix = "data-pt-"
+key_attr = "data-pt-key"
