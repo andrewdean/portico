@@ -1705,7 +1705,7 @@ checksum = "f6b464fbc74e149a392436b17d523f769e057cb6877f6a5c4618bc6f11800548"
 
 [[package]]
 name = "portico-agent"
-version = "0.3.2"
+version = "0.3.3"
 dependencies = [
  "async-trait",
  "futures-util",
@@ -1719,7 +1719,7 @@ dependencies = [
 
 [[package]]
 name = "portico-arrow"
-version = "0.3.2"
+version = "0.3.3"
 dependencies = [
  "arrow-array",
  "arrow-ipc",
@@ -1731,25 +1731,25 @@ dependencies = [
 
 [[package]]
 name = "portico-cli"
-version = "0.3.2"
+version = "0.3.3"
 dependencies = [
  "portico-core",
 ]
 
 [[package]]
 name = "portico-core"
-version = "0.3.2"
+version = "0.3.3"
 
 [[package]]
 name = "portico-kernel"
-version = "0.3.2"
+version = "0.3.3"
 dependencies = [
  "portico-core",
 ]
 
 [[package]]
 name = "portico-script"
-version = "0.3.2"
+version = "0.3.3"
 dependencies = [
  "portico-core",
  "portico-kernel",
@@ -1763,7 +1763,7 @@ dependencies = [
 
 [[package]]
 name = "portico-web"
-version = "0.3.2"
+version = "0.3.3"
 dependencies = [
  "async-trait",
  "axum",

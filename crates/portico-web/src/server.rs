@@ -2119,6 +2119,80 @@ mod tests {
     }
 
     #[tokio::test]
+    async fn mcp_streamable_http_handshake_ping_and_bearer_jwt_auth() {
+        let portal = TestPortal::spawn_with(Arc::new(PersonaWorkflowTestExtension));
+
+        // 1. Mint a real RS256/HMAC Bearer JWT via /api/auth/token for copilot_obo.
+        let (tok_st, _, tok_body) = portal
+            .post_json(
+                "/api/auth/token",
+                r#"{"principal":"copilot_obo","ttl_secs":1800}"#,
+            )
+            .await;
+        assert_eq!(tok_st, 200);
+        let tok_json: serde_json::Value = serde_json::from_str(&tok_body).expect("token JSON");
+        let bearer = tok_json["access_token"]
+            .as_str()
+            .expect("minted JWT")
+            .to_owned();
+
+        // 2. MCP Streamable HTTP `initialize` handshake via Authorization: Bearer <jwt>.
+        let init_payload = r#"{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-03-26","capabilities":{},"clientInfo":{"name":"claude-code","version":"1.0.0"}}}"#;
+        let (init_st, _, init_body) = portal
+            .send_http(&format!(
+                "POST /api/mcp HTTP/1.1\r\nHost: 127.0.0.1\r\nAuthorization: Bearer {bearer}\r\nContent-Type: application/json\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{init_payload}",
+                init_payload.len()
+            ))
+            .await;
+        assert_eq!(init_st, 200);
+        let init_json: serde_json::Value = serde_json::from_str(&init_body).expect("init JSON");
+        assert_eq!(init_json["result"]["protocolVersion"], "2025-03-26");
+        assert!(init_json["result"]["capabilities"]["tools"].is_object());
+        assert!(init_json["result"]["serverInfo"]["name"].is_string());
+
+        // 3. `notifications/initialized` returns 202 Accepted (empty body).
+        let notif_payload = r#"{"jsonrpc":"2.0","method":"notifications/initialized"}"#;
+        let (notif_st, _, _) = portal
+            .send_http(&format!(
+                "POST /api/mcp HTTP/1.1\r\nHost: 127.0.0.1\r\nAuthorization: Bearer {bearer}\r\nContent-Type: application/json\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{notif_payload}",
+                notif_payload.len()
+            ))
+            .await;
+        assert_eq!(notif_st, 202);
+
+        // 4. `ping` returns empty result object, and `tools/list` returns normalized object schemas.
+        let ping_payload = r#"{"jsonrpc":"2.0","id":2,"method":"ping"}"#;
+        let (ping_st, _, ping_body) = portal
+            .send_http(&format!(
+                "POST /api/mcp HTTP/1.1\r\nHost: 127.0.0.1\r\nAuthorization: Bearer {bearer}\r\nContent-Type: application/json\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{ping_payload}",
+                ping_payload.len()
+            ))
+            .await;
+        assert_eq!(ping_st, 200);
+        let ping_json: serde_json::Value = serde_json::from_str(&ping_body).expect("ping JSON");
+        assert_eq!(ping_json["result"], serde_json::json!({}));
+
+        let list_payload = r#"{"jsonrpc":"2.0","id":3,"method":"tools/list","params":{}}"#;
+        let (list_st, _, list_body) = portal
+            .send_http(&format!(
+                "POST /api/mcp HTTP/1.1\r\nHost: 127.0.0.1\r\nAuthorization: Bearer {bearer}\r\nContent-Type: application/json\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{list_payload}",
+                list_payload.len()
+            ))
+            .await;
+        assert_eq!(list_st, 200);
+        let list_json: serde_json::Value = serde_json::from_str(&list_body).expect("list JSON");
+        assert_eq!(list_json["result"]["auth_source"], "jwt-bearer");
+        let tools = list_json["result"]["tools"].as_array().expect("tools");
+        assert!(!tools.is_empty());
+        for t in tools {
+            assert_eq!(
+                t["inputSchema"]["type"], "object",
+                "every MCP tool must expose type=object inputSchema for Claude Code compatibility"
+            );
+        }
+    }
+
+    #[tokio::test]
     async fn workflow_reassign_api_handles_role_user_sod_conflict_and_sse_broadcast() {
         use crate::handlers::PortalSseEvent;
 

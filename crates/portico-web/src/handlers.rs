@@ -3692,8 +3692,16 @@ pub struct McpJsonRpcRequest {
 }
 
 fn tool_spec_to_json(tool: &McpToolSpec) -> serde_json::Value {
-    let input_schema: serde_json::Value =
-        serde_json::from_str(&tool.input_schema_json).unwrap_or_else(|_| serde_json::json!({}));
+    let mut input_schema: serde_json::Value = serde_json::from_str(&tool.input_schema_json)
+        .unwrap_or_else(|_| serde_json::json!({ "type": "object", "properties": {} }));
+    if let Some(obj) = input_schema.as_object_mut() {
+        obj.entry("type".to_owned())
+            .or_insert_with(|| serde_json::Value::String("object".to_owned()));
+        obj.entry("properties".to_owned())
+            .or_insert_with(|| serde_json::json!({}));
+    } else {
+        input_schema = serde_json::json!({ "type": "object", "properties": {} });
+    }
     serde_json::json!({
         "name": tool.name,
         "slice_id": tool.slice_id.as_str(),
@@ -3774,7 +3782,59 @@ pub async fn api_mcp_jsonrpc(
         .delegation_id()
         .is_some_and(|del| revocations.is_delegation_revoked(del));
 
+    if rpc.method.starts_with("notifications/") {
+        return StatusCode::ACCEPTED.into_response();
+    }
+
     let json_body = match rpc.method.as_str() {
+        "initialize" => {
+            let requested = rpc
+                .params
+                .get("protocolVersion")
+                .and_then(serde_json::Value::as_str)
+                .unwrap_or("2025-03-26");
+            let protocol_version = match requested {
+                "2024-11-05" | "2025-03-26" | "2025-06-18" => requested,
+                _ => "2025-03-26",
+            };
+            Json(serde_json::json!({
+                "jsonrpc": "2.0",
+                "id": rpc.id,
+                "result": {
+                    "protocolVersion": protocol_version,
+                    "capabilities": {
+                        "tools": {
+                            "listChanged": false
+                        }
+                    },
+                    "serverInfo": {
+                        "name": state.brand.name.as_str(),
+                        "version": env!("CARGO_PKG_VERSION"),
+                    },
+                    "instructions": format!(
+                        "Cedar-governed MCP Gateway for {} (principal: {}, auth: {}). Mutating tools require Human-in-the-Loop approval.",
+                        state.brand.name,
+                        resolved.principal_slug,
+                        resolved.auth_source
+                    ),
+                }
+            }))
+        }
+        "ping" => Json(serde_json::json!({
+            "jsonrpc": "2.0",
+            "id": rpc.id,
+            "result": {}
+        })),
+        "resources/list" => Json(serde_json::json!({
+            "jsonrpc": "2.0",
+            "id": rpc.id,
+            "result": { "resources": [] }
+        })),
+        "prompts/list" => Json(serde_json::json!({
+            "jsonrpc": "2.0",
+            "id": rpc.id,
+            "result": { "prompts": [] }
+        })),
         "tools/list" => {
             let visible = state.mcp.list_tools_for(
                 &resolved.principal,
