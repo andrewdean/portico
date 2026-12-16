@@ -14,7 +14,7 @@ portico-agent = { path = "../portico-agent" }
 portico-core = { path = "../portico-core" }
 portico-kernel = { path = "../portico-kernel" }
 portico-script = { path = "../portico-script" }
-roc-forge-script = { git = "file:///Users/andrew/dev/trusted/roc-forge", tag = "v0.4.0" }
+roc-forge-script = { git = "file:///Users/andrew/dev/trusted/roc-forge", tag = "v0.4.1" }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 tokio = { version = "1", features = ["full"] }
