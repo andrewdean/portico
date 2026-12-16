@@ -1705,7 +1705,7 @@ checksum = "f6b464fbc74e149a392436b17d523f769e057cb6877f6a5c4618bc6f11800548"
 
 [[package]]
 name = "portico-agent"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "async-trait",
  "futures-util",
@@ -1719,7 +1719,7 @@ dependencies = [
 
 [[package]]
 name = "portico-arrow"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "arrow-array",
  "arrow-ipc",
@@ -1731,25 +1731,25 @@ dependencies = [
 
 [[package]]
 name = "portico-cli"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "portico-core",
 ]
 
 [[package]]
 name = "portico-core"
-version = "0.2.0"
+version = "0.3.0"
 
 [[package]]
 name = "portico-kernel"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "portico-core",
 ]
 
 [[package]]
 name = "portico-script"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "portico-core",
  "portico-kernel",
@@ -1763,7 +1763,7 @@ dependencies = [
 
 [[package]]
 name = "portico-web"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "async-trait",
  "axum",
@@ -2122,8 +2122,8 @@ dependencies = [
 
 [[package]]
 name = "roc-forge-codegen"
-version = "0.2.0"
-source = "git+file:///Users/andrew/dev/trusted/roc-forge?tag=v0.2.0#c2a1375602a87ccaa6d02c3fe35386a2843179b5"
+version = "0.4.0"
+source = "git+file:///Users/andrew/dev/trusted/roc-forge?tag=v0.4.0#249576a2c55d440abd6e8bbcee81d9b5514daf3b"
 dependencies = [
  "roc-forge-hir",
  "roc-forge-syntax",
@@ -2132,8 +2132,8 @@ dependencies = [
 
 [[package]]
 name = "roc-forge-eval"
-version = "0.2.0"
-source = "git+file:///Users/andrew/dev/trusted/roc-forge?tag=v0.2.0#c2a1375602a87ccaa6d02c3fe35386a2843179b5"
+version = "0.4.0"
+source = "git+file:///Users/andrew/dev/trusted/roc-forge?tag=v0.4.0#249576a2c55d440abd6e8bbcee81d9b5514daf3b"
 dependencies = [
  "regex",
  "roc-forge-hir",
@@ -2145,16 +2145,16 @@ dependencies = [
 
 [[package]]
 name = "roc-forge-hir"
-version = "0.2.0"
-source = "git+file:///Users/andrew/dev/trusted/roc-forge?tag=v0.2.0#c2a1375602a87ccaa6d02c3fe35386a2843179b5"
+version = "0.4.0"
+source = "git+file:///Users/andrew/dev/trusted/roc-forge?tag=v0.4.0#249576a2c55d440abd6e8bbcee81d9b5514daf3b"
 dependencies = [
  "roc-forge-syntax",
 ]
 
 [[package]]
 name = "roc-forge-script"
-version = "0.2.0"
-source = "git+file:///Users/andrew/dev/trusted/roc-forge?tag=v0.2.0#c2a1375602a87ccaa6d02c3fe35386a2843179b5"
+version = "0.4.0"
+source = "git+file:///Users/andrew/dev/trusted/roc-forge?tag=v0.4.0#249576a2c55d440abd6e8bbcee81d9b5514daf3b"
 dependencies = [
  "roc-forge-hir",
  "roc-forge-syntax",
@@ -2165,13 +2165,13 @@ dependencies = [
 
 [[package]]
 name = "roc-forge-syntax"
-version = "0.2.0"
-source = "git+file:///Users/andrew/dev/trusted/roc-forge?tag=v0.2.0#c2a1375602a87ccaa6d02c3fe35386a2843179b5"
+version = "0.4.0"
+source = "git+file:///Users/andrew/dev/trusted/roc-forge?tag=v0.4.0#249576a2c55d440abd6e8bbcee81d9b5514daf3b"
 
 [[package]]
 name = "roc-forge-types"
-version = "0.2.0"
-source = "git+file:///Users/andrew/dev/trusted/roc-forge?tag=v0.2.0#c2a1375602a87ccaa6d02c3fe35386a2843179b5"
+version = "0.4.0"
+source = "git+file:///Users/andrew/dev/trusted/roc-forge?tag=v0.4.0#249576a2c55d440abd6e8bbcee81d9b5514daf3b"
 dependencies = [
  "roc-forge-hir",
  "roc-forge-syntax",
@@ -2179,8 +2179,8 @@ dependencies = [
 
 [[package]]
 name = "roc-forge-wasm"
-version = "0.2.0"
-source = "git+file:///Users/andrew/dev/trusted/roc-forge?tag=v0.2.0#c2a1375602a87ccaa6d02c3fe35386a2843179b5"
+version = "0.4.0"
+source = "git+file:///Users/andrew/dev/trusted/roc-forge?tag=v0.4.0#249576a2c55d440abd6e8bbcee81d9b5514daf3b"
 dependencies = [
  "roc-forge-codegen",
  "roc-forge-hir",
