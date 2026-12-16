@@ -22,6 +22,7 @@ pub mod proxy;
 pub mod registry;
 pub mod request_context;
 pub mod roc_html;
+pub mod script_routes;
 pub mod search;
 pub mod server;
 pub mod taxonomy;
@@ -87,6 +88,10 @@ pub use request_context::{
     TenantId, TenantIdError, Unverified, VerifiedState, Writable,
 };
 pub use roc_html::{FragmentHtml, format_sse_patch_elements};
+pub use script_routes::{
+    EvalScriptPayload, PromoteScriptPayload, ScriptQuery, ScriptRouterState, ValidateScriptPayload,
+    script_router,
+};
 pub use search::{
     FacetBucket, SearchHit, SearchResponse, execute_hybrid_search,
     execute_hybrid_search_with_backend,

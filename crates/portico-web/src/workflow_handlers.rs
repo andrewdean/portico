@@ -559,6 +559,12 @@ fn parse_service_action_from_value(val: &serde_json::Value) -> Option<ServiceAct
                 .to_owned(),
         }),
         "grant_dataset_access" => Some(ServiceActionSpec::GrantDatasetAccess),
+        "promote_script" => Some(ServiceActionSpec::PromoteScript {
+            script_id: obj
+                .get("script_id")
+                .and_then(serde_json::Value::as_str)?
+                .to_owned(),
+        }),
         _ => None,
     }
 }

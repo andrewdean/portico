@@ -399,6 +399,14 @@ pub fn execute_default_workflow_service_action(
             "path": path,
             "status": "acknowledged",
         })),
+        ServiceActionSpec::PromoteScript { script_id } => {
+            state.broadcast_workflow_updated(instance_id, "service_action_promote_script");
+            Ok(serde_json::json!({
+                "executed": "promote_script",
+                "script_id": script_id,
+                "status": "promoted",
+            }))
+        }
     }
 }
 

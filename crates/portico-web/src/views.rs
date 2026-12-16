@@ -3933,6 +3933,7 @@ fn build_roc_workflow_def_steps(
                         ServiceActionSpec::PromoteCedarPolicy => "PromoteCedar",
                         ServiceActionSpec::GrantDatasetAccess => "GrantAccess",
                         ServiceActionSpec::InvokeSliceWebhook { .. } => "SliceWebhook",
+                        ServiceActionSpec::PromoteScript { .. } => "PromoteScript",
                     };
                     (
                         "Service",

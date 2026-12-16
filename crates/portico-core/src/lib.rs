@@ -25,6 +25,7 @@ pub mod generated;
 pub mod json;
 pub mod manifest;
 pub mod mentions;
+pub mod script;
 pub mod search;
 pub mod security;
 pub mod taxonomy;
@@ -87,6 +88,10 @@ pub use mentions::{
     resolve_mention_recipients, resolve_mention_recipients_with_users, sub_domain_mention_slug,
     taxonomy_mention_directory,
 };
+pub use script::{
+    MAX_SCRIPT_ID_LEN, SCRIPT_REGISTRY_DDL, ScriptEngineChoice, ScriptId, ScriptSpec,
+    ScriptSpecError, ScriptStatus, ScriptTierKind, ScriptVersion,
+};
 pub use search::{
     AcronymRule, BOOST_AUTHORITATIVE_SOR, BOOST_CERTIFIED, BOOST_ONTOLOGY_DIRECT,
     BOOST_ONTOLOGY_HOP, DocumentAccessPosture, ExpandedTerm, ExpansionKind, FacetField,
@@ -122,6 +127,6 @@ pub use workflow::{
     ServiceActionSpec, SlaPolicy, SodPolicy, SubWorkflowBranch, TaskKind, TaskOutcome, TaskRecord,
     TaskStatus, TerminalOutcome, Terminated, TimerKind, ValidatedWorkflowDef, WorkflowDefError,
     WorkflowEffect, WorkflowExecError, WorkflowInstance, WorkflowInstanceSnapshot, WorkflowNode,
-    WorkflowStatus, WorkflowTransitionResult,
+    WorkflowStatus, WorkflowTransitionResult, register_roc_predicate_evaluator,
 };
 pub use yaml::{YamlError, parse_yaml, parse_yaml_or_json};

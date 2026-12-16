@@ -146,6 +146,11 @@ pub enum ServiceActionSpec {
     },
     /// Commit a dataset access entitlement grant.
     GrantDatasetAccess,
+    /// Promote a governed Roc script from `Draft` to `Active` after HITL approval.
+    PromoteScript {
+        /// Target script identifier.
+        script_id: String,
+    },
 }
 
 /// Operator tag for [`PredicateExpr`].
@@ -167,6 +172,8 @@ pub enum PredicateOp {
     And,
     /// Logical disjunction.
     Or,
+    /// Pure sandboxed Roc 0.1.0 boolean expression evaluated over workflow `state`.
+    RocScript,
 }
 
 /// Deterministic boolean predicate evaluated over workflow `state_json`.
@@ -214,6 +221,29 @@ pub enum PredicateExpr {
     And(Vec<PredicateExpr>),
     /// Logical OR over child predicates.
     Or(Vec<PredicateExpr>),
+    /// Sandboxed pure Roc 0.1.0 boolean expression evaluated with `state` bound to the workflow JSON.
+    RocScript {
+        /// Pure Roc expression returning `Bool` (e.g. `state.notional > 1000000 and state.tier == "Gold"`).
+        source: String,
+        /// Fuel step cap for deterministic termination.
+        max_steps: u64,
+    },
+}
+
+/// Callback type installed by `portico-script` to evaluate [`PredicateExpr::RocScript`] expressions
+/// while keeping `portico-core` 100% zero-dependency.
+pub type RocPredicateEvaluatorFn = dyn Fn(&str, &str, u64) -> bool + Send + Sync;
+
+static ROC_PREDICATE_EVALUATOR: std::sync::OnceLock<std::sync::Arc<RocPredicateEvaluatorFn>> =
+    std::sync::OnceLock::new();
+
+/// Registers the process-wide Roc expression evaluator used by [`PredicateExpr::RocScript`].
+/// Idempotent: subsequent calls are ignored once installed.
+pub fn register_roc_predicate_evaluator<F>(evaluator: F)
+where
+    F: Fn(&str, &str, u64) -> bool + Send + Sync + 'static,
+{
+    let _ = ROC_PREDICATE_EVALUATOR.set(std::sync::Arc::new(evaluator));
 }
 
 impl PredicateExpr {
@@ -228,6 +258,7 @@ impl PredicateExpr {
             Self::In { .. } => PredicateOp::In,
             Self::And(_) => PredicateOp::And,
             Self::Or(_) => PredicateOp::Or,
+            Self::RocScript { .. } => PredicateOp::RocScript,
         }
     }
 
@@ -236,10 +267,10 @@ impl PredicateExpr {
         let Ok(value) = JsonValue::parse(state_json) else {
             return false;
         };
-        self.evaluate_value(&value)
+        self.evaluate_value(&value, state_json)
     }
 
-    fn evaluate_value(&self, state: &JsonValue) -> bool {
+    fn evaluate_value(&self, state: &JsonValue, raw_json: &str) -> bool {
         match self {
             Self::Eq { path, expected } => state
                 .get_path(path)
@@ -258,8 +289,11 @@ impl PredicateExpr {
             Self::In { path, values } => state
                 .get_path(path)
                 .is_some_and(|v| values.iter().any(|exp| matches_value_str(v, exp))),
-            Self::And(exprs) => exprs.iter().all(|e| e.evaluate_value(state)),
-            Self::Or(exprs) => exprs.iter().any(|e| e.evaluate_value(state)),
+            Self::And(exprs) => exprs.iter().all(|e| e.evaluate_value(state, raw_json)),
+            Self::Or(exprs) => exprs.iter().any(|e| e.evaluate_value(state, raw_json)),
+            Self::RocScript { source, max_steps } => ROC_PREDICATE_EVALUATOR
+                .get()
+                .is_some_and(|eval| eval(source, raw_json, *max_steps)),
         }
     }
 }
@@ -4626,6 +4660,13 @@ fn service_action_to_json(a: &ServiceActionSpec) -> JsonValue {
                 JsonValue::String("grant_dataset_access".to_owned()),
             );
         }
+        ServiceActionSpec::PromoteScript { script_id } => {
+            m.insert(
+                "type".to_owned(),
+                JsonValue::String("promote_script".to_owned()),
+            );
+            m.insert("script_id".to_owned(), JsonValue::String(script_id.clone()));
+        }
     }
     JsonValue::Object(m)
 }
@@ -4695,6 +4736,12 @@ fn predicate_to_json(p: &PredicateExpr) -> JsonValue {
                 "exprs".to_owned(),
                 JsonValue::Array(exprs.iter().map(predicate_to_json).collect()),
             );
+        }
+        PredicateExpr::RocScript { source, max_steps } => {
+            m.insert("op".to_owned(), JsonValue::String("roc_script".to_owned()));
+            m.insert("source".to_owned(), JsonValue::String(source.clone()));
+            #[allow(clippy::cast_precision_loss)]
+            m.insert("max_steps".to_owned(), JsonValue::Number(*max_steps as f64));
         }
     }
     JsonValue::Object(m)
@@ -5187,6 +5234,9 @@ fn parse_service_action(val: &JsonValue, path: &str) -> Result<ServiceActionSpec
             target_ring: req_str(m, "target_ring", &format!("{path}.target_ring"))?.to_owned(),
         }),
         "grant_dataset_access" => Ok(ServiceActionSpec::GrantDatasetAccess),
+        "promote_script" => Ok(ServiceActionSpec::PromoteScript {
+            script_id: req_str(m, "script_id", &format!("{path}.script_id"))?.to_owned(),
+        }),
         other => Err(WorkflowDefError::InvalidFormat {
             path: format!("{path}.type"),
             message: format!("unknown service action type '{other}'"),
@@ -5298,6 +5348,15 @@ fn parse_predicate(val: &JsonValue, path: &str) -> Result<PredicateExpr, Workflo
                 .map(|(i, e)| parse_predicate(e, &format!("{path}.exprs[{i}]")))
                 .collect::<Result<Vec<_>, _>>()?;
             Ok(PredicateExpr::Or(exprs))
+        }
+        "roc_script" => {
+            let source = req_str(m, "source", &format!("{path}.source"))?.to_owned();
+            #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+            let max_steps = m
+                .get("max_steps")
+                .and_then(JsonValue::as_f64)
+                .map_or(50_000, |n| (n.max(1.0)) as u64);
+            Ok(PredicateExpr::RocScript { source, max_steps })
         }
         other => Err(WorkflowDefError::InvalidFormat {
             path: format!("{path}.op"),
