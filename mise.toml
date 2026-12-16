@@ -68,7 +68,7 @@ run = "cargo build --release -p portico-cli"
 
 [tasks.install]
 description = "Install the portico CLI into ~/.cargo/bin for reuse across projects"
-run = "cargo install --path crates/portico-cli --force"
+run = "cargo install --locked --path crates/portico-cli --force"
 
 [tasks.verify-all]
 description = "Full CI gate: Clippy, Rust/JS/Python/TS tests, and zero-DXP purity check"
